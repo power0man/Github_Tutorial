@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>جلسات — التسجيل في الفعالية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="app-header">
+      <h1 id="event-title">جلسات</h1>
+      <p>مساحة آمنة للفضفضة والتعارف والاستماع</p>
+    </header>
+
+    <!-- إعدادات Firebase ناقصة -->
+    <section id="screen-config" class="screen">
+      <div class="card">
+        <h2>⚙️ الموقع غير مهيأ بعد</h2>
+        <p class="hint">لم يتم لصق إعدادات Firebase في الملف <code>docs/js/firebase-config.js</code>. اتبع خطوات الإعداد في ملف README.md بالمستودع.</p>
+      </div>
+    </section>
+
+    <!-- التسجيل -->
+    <section id="screen-join" class="screen">
+      <form id="join-form" class="card">
+        <h2>سجّل حضورك 🌙</h2>
+        <p class="hint">اسمك الحقيقي يظهر للمنظّم فقط — الجميع سيعرفك باسم مستعار يختاره لك المنظّم.</p>
+
+        <label for="join-code">رمز الدخول</label>
+        <input type="text" id="join-code" autocomplete="off" placeholder="اكتب الرمز الذي أعطاك إياه المنظّم" required>
+
+        <label for="real-name">اسمك</label>
+        <input type="text" id="real-name" autocomplete="name" maxlength="60" placeholder="الاسم الذي يعرفه المنظّم" required>
+
+        <label>الغرض من الحضور</label>
+        <div class="purpose-grid" id="purpose-grid">
+          <label class="purpose-card" data-value="vent">
+            <input type="radio" name="purpose" value="vent" required>
+            <span class="emoji">💭</span>
+            <span><span class="p-title">الفضفضة</span><br><span class="p-desc">أحتاج أن أتحدث عمّا في داخلي</span></span>
+          </label>
+          <label class="purpose-card" data-value="meet">
+            <input type="radio" name="purpose" value="meet">
+            <span class="emoji">🤝</span>
+            <span><span class="p-title">تعارف</span><br><span class="p-desc">أرغب في التعرف على أشخاص جدد</span></span>
+          </label>
+          <label class="purpose-card" data-value="listen">
+            <input type="radio" name="purpose" value="listen">
+            <span class="emoji">👂</span>
+            <span><span class="p-title">مستمع يعطي نصائح</span><br><span class="p-desc">أحب أن أستمع وأساعد بالنصيحة</span></span>
+          </label>
+        </div>
+
+        <label>اهتماماتك</label>
+        <p class="hint">اختر ما يناسبك أو أضف اهتماماً خاصاً بك</p>
+        <div class="chips" id="interest-suggestions"></div>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <input type="text" id="custom-interest" placeholder="اهتمام آخر…" style="flex:1;">
+          <button type="button" class="btn small secondary" id="add-interest-btn">إضافة</button>
+        </div>
+
+        <div id="join-error" class="notice err" style="display:none;"></div>
+        <button type="submit" class="btn" id="join-submit">تسجيل ✨</button>
+      </form>
+    </section>
+
+    <!-- التسجيل مغلق -->
+    <section id="screen-closed" class="screen">
+      <div class="card center">
+        <h2>⏳ التسجيل مغلق حالياً</h2>
+        <p class="hint">الفعالية بدأت أو أن التسجيل لم يُفتح بعد. تواصل مع المنظّم.</p>
+      </div>
+    </section>
+
+    <!-- الانتظار -->
+    <section id="screen-lobby" class="screen">
+      <div class="big-badge" id="pseudo-badge">
+        <div class="label">اسمك المستعار في الفعالية</div>
+        <div class="value" id="my-pseudonym">…بانتظار المنظّم</div>
+      </div>
+      <div class="card center">
+        <h2 id="lobby-title">تم تسجيلك ✅</h2>
+        <p class="hint" id="lobby-hint">ابقَ في هذه الصفحة — ستظهر هنا تفاصيل جولتك عندما يبدأ المنظّم.</p>
+      </div>
+    </section>
+
+    <!-- الجولة -->
+    <section id="screen-round" class="screen">
+      <div class="big-badge">
+        <div class="label">أنت</div>
+        <div class="value" id="round-my-pseudonym">—</div>
+      </div>
+      <div class="card center">
+        <h2 id="round-title">الجولة ١</h2>
+        <div class="countdown" id="countdown">20:00</div>
+        <p class="hint">الوقت المتبقي في هذه الجولة</p>
+      </div>
+      <div class="card">
+        <h2 id="table-title">🪑 طاولة —</h2>
+        <p class="hint">تجلس مع:</p>
+        <div id="partners-list"></div>
+      </div>
+    </section>
+
+    <!-- استراحة بين الجولات -->
+    <section id="screen-break" class="screen">
+      <div class="big-badge">
+        <div class="label">أنت</div>
+        <div class="value" id="break-my-pseudonym">—</div>
+      </div>
+      <div class="card center">
+        <h2>☕ استراحة</h2>
+        <p class="hint">انتهت الجولة — انتظر إعلان الجولة التالية من المنظّم.</p>
+      </div>
+    </section>
+
+    <!-- الاختيار النهائي -->
+    <section id="screen-pick" class="screen">
+      <div class="card">
+        <h2>💫 اختر شخصاً واحداً</h2>
+        <p class="hint">من بين الأشخاص الذين جلست معهم، اختر شخصاً واحداً تودّ الجلوس معه بعد الفعالية.</p>
+        <div class="notice">🔒 اختيارك سرّي تماماً — يظهر للمنظّم فقط ولن يعرف به أحد غيره.</div>
+        <div id="pick-list"></div>
+        <div id="pick-error" class="notice err" style="display:none;"></div>
+        <button class="btn green" id="pick-submit" disabled>تأكيد اختياري 💚</button>
+        <p class="hint center mt" id="pick-status"></p>
+      </div>
+    </section>
+
+    <!-- النهاية -->
+    <section id="screen-ended" class="screen">
+      <div class="card center">
+        <h2>🌟 شكراً لحضورك!</h2>
+        <p class="hint">انتهت الفعالية. إذا كان هناك تطابق أو ترتيب لقاء، سيتواصل معك المنظّم.</p>
+      </div>
+    </section>
+
+    <!-- خطأ عام -->
+    <section id="screen-error" class="screen">
+      <div class="card center">
+        <h2>⚠️ حدث خطأ</h2>
+        <p class="hint" id="error-message"></p>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="js/participant.js"></script>
+</body>
+</html>

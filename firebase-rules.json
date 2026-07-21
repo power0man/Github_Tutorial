@@ -1,0 +1,46 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "event": {
+      "config": {
+        ".read": true,
+        ".write": "auth.uid === 'ORGANIZER_UID'"
+      },
+      "phase": {
+        ".read": true,
+        ".write": "auth.uid === 'ORGANIZER_UID'"
+      },
+      "currentRound": {
+        ".read": true,
+        ".write": "auth.uid === 'ORGANIZER_UID'"
+      },
+      "participants": {
+        ".read": "auth.uid === 'ORGANIZER_UID'",
+        ".write": "auth.uid === 'ORGANIZER_UID'",
+        "$uid": {
+          ".read": "auth.uid === $uid || auth.uid === 'ORGANIZER_UID'",
+          ".write": "auth.uid === 'ORGANIZER_UID' || (auth.uid === $uid && !data.exists() && root.child('event/phase').val() === 'registration')",
+          ".validate": "newData.hasChildren(['realName', 'purpose']) && newData.child('realName').isString() && newData.child('realName').val().length <= 60 && newData.child('purpose').val().matches(/^(vent|meet|listen)$/)"
+        }
+      },
+      "pseudonyms": {
+        ".read": "auth != null",
+        ".write": "auth.uid === 'ORGANIZER_UID'"
+      },
+      "rounds": {
+        ".read": "auth != null",
+        ".write": "auth.uid === 'ORGANIZER_UID'"
+      },
+      "picks": {
+        ".read": "auth.uid === 'ORGANIZER_UID'",
+        ".write": "auth.uid === 'ORGANIZER_UID'",
+        "$uid": {
+          ".read": "auth.uid === $uid || auth.uid === 'ORGANIZER_UID'",
+          ".write": "auth.uid === 'ORGANIZER_UID' || (auth.uid === $uid && root.child('event/phase').val() === 'picking')",
+          ".validate": "newData.isString() && root.child('event/participants').child(newData.val()).exists()"
+        }
+      }
+    }
+  }
+}
