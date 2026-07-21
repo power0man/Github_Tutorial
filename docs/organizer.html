@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>جلسات — لوحة المنظّم</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="wrap wide">
+    <header class="app-header">
+      <h1>لوحة المنظّم 🎛</h1>
+      <p id="phase-line">المرحلة الحالية: <span class="phase-badge" id="phase-badge">—</span></p>
+    </header>
+
+    <!-- إعدادات Firebase ناقصة -->
+    <section id="screen-config" class="screen">
+      <div class="card">
+        <h2>⚙️ الموقع غير مهيأ بعد</h2>
+        <p class="hint">الصق إعدادات Firebase في <code>docs/js/firebase-config.js</code> — الخطوات في README.md.</p>
+      </div>
+    </section>
+
+    <!-- بوابة PIN -->
+    <section id="screen-pin" class="screen">
+      <form id="pin-form" class="card" style="max-width:380px; margin:0 auto;">
+        <h2>🔑 دخول المنظّم</h2>
+        <label for="pin-input">الرقم السري</label>
+        <input type="password" id="pin-input" inputmode="numeric" autocomplete="off" required>
+        <div id="pin-error" class="notice err" style="display:none;">الرقم السري غير صحيح.</div>
+        <button type="submit" class="btn">دخول</button>
+      </form>
+    </section>
+
+    <!-- اللوحة -->
+    <section id="screen-dash" class="screen">
+
+      <div id="setup-banner" class="setup-banner" style="display:none;">
+        <strong>⚠️ إعداد لمرة واحدة:</strong> هذا الجهاز غير معتمد كمنظّم في قواعد الأمان بعد.
+        <br>١. انسخ المعرّف التالي والصقه مكان <code style="display:inline; padding:2px 6px;">ORGANIZER_UID</code> في ملف <code style="display:inline; padding:2px 6px;">firebase-rules.json</code> ثم انشر القواعد من لوحة Firebase:
+        <code id="my-uid-display"></code>
+        <button class="btn small secondary" id="copy-uid-btn">📋 نسخ المعرّف</button>
+        <button class="btn small" id="claim-organizer-btn" style="margin-inline-start:8px;">٢. اعتماد هذا الجهاز</button>
+        <p class="hint mt">ملاحظة: زر الاعتماد يعمل ما دامت القواعد في وضع الاختبار أو بعد نشر القواعد بمعرّفك.</p>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat"><div class="n" id="stat-total">0</div><div class="l">مسجّل</div></div>
+        <div class="stat"><div class="n" id="stat-vent" style="color:var(--vent);">0</div><div class="l">فضفضة</div></div>
+        <div class="stat"><div class="n" id="stat-meet" style="color:var(--meet);">0</div><div class="l">تعارف</div></div>
+        <div class="stat"><div class="n" id="stat-listen" style="color:var(--listen);">0</div><div class="l">مستمع</div></div>
+      </div>
+
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="participants">👥 المشاركون</button>
+        <button class="tab-btn" data-tab="rounds">🕐 الجولات</button>
+        <button class="tab-btn" data-tab="picks">💚 الاختيارات</button>
+        <button class="tab-btn" data-tab="settings">⚙️ إعدادات</button>
+      </nav>
+
+      <!-- المشاركون -->
+      <div class="tab-panel active" id="tab-participants">
+        <div class="card">
+          <h2>المسجّلون</h2>
+          <p class="hint">أعطِ كل مشارك اسماً مستعاراً — يمكنك التعديل يدوياً أو التوليد التلقائي.</p>
+          <div class="toolbar">
+            <button class="btn small" id="generate-all-btn">🎲 توليد أسماء للجميع</button>
+          </div>
+          <div class="table-scroll mt">
+            <table class="data">
+              <thead>
+                <tr><th>الاسم الحقيقي</th><th>الغرض</th><th>الاهتمامات</th><th>الاسم المستعار</th><th></th></tr>
+              </thead>
+              <tbody id="participants-tbody"></tbody>
+            </table>
+          </div>
+          <p class="hint mt" id="no-participants" style="display:none;">لا يوجد مسجّلون بعد — شارك رابط الموقع ورمز الدخول.</p>
+        </div>
+      </div>
+
+      <!-- الجولات -->
+      <div class="tab-panel" id="tab-rounds">
+        <div class="card">
+          <h2>توزيع الجولات</h2>
+          <div class="round-tabs" id="round-tabs"></div>
+          <div id="round-warnings"></div>
+          <div class="toolbar">
+            <button class="btn small" id="auto-match-btn">🎲 توزيع تلقائي</button>
+            <button class="btn small green" id="publish-round-btn">📢 نشر وبدء الجولة ⏱</button>
+            <button class="btn small secondary" id="end-round-btn">⏹ إنهاء الجولة الحالية</button>
+          </div>
+          <p class="hint mt">للتبديل اليدوي: اضغط على شخص ثم اضغط على شخص آخر ليتبادلا المكان.</p>
+          <div class="countdown mt" id="org-countdown" style="display:none; font-size:2rem;"></div>
+          <div class="tables-grid" id="tables-grid"></div>
+          <p class="hint mt" id="no-draft" style="display:none;">اضغط "توزيع تلقائي" لاقتراح التوزيع.</p>
+        </div>
+      </div>
+
+      <!-- الاختيارات -->
+      <div class="tab-panel" id="tab-picks">
+        <div class="card">
+          <h2>اختيارات ما بعد الفعالية</h2>
+          <p class="hint">بعد انتهاء الجولات، افتح مرحلة الاختيار ليختار كل مشارك شخصاً واحداً ممن جلس معهم. الاختيارات تظهر لك فقط.</p>
+          <div class="toolbar">
+            <button class="btn small green" id="open-picking-btn">🔓 فتح مرحلة الاختيار</button>
+            <button class="btn small secondary" id="end-event-btn">🏁 إنهاء الفعالية</button>
+          </div>
+          <div id="picks-list" class="mt"></div>
+        </div>
+      </div>
+
+      <!-- إعدادات -->
+      <div class="tab-panel" id="tab-settings">
+        <div class="card">
+          <h2>التحكم بالمراحل</h2>
+          <p class="hint">تجاوز يدوي لمرحلة الفعالية إذا احتجت.</p>
+          <div class="toolbar">
+            <button class="btn small secondary" data-phase="registration">فتح التسجيل</button>
+            <button class="btn small secondary" data-phase="break">استراحة</button>
+            <button class="btn small secondary" data-phase="picking">مرحلة الاختيار</button>
+            <button class="btn small secondary" data-phase="ended">إنهاء</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>منطقة الخطر</h2>
+          <div class="toolbar">
+            <button class="btn small danger" id="reset-picks-btn">🗑 حذف كل الاختيارات</button>
+            <button class="btn small danger" id="reset-rounds-btn">🗑 حذف كل الجولات</button>
+            <button class="btn small danger" id="reset-all-btn">💥 تصفير الفعالية بالكامل</button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </div>
+
+  <script type="module" src="js/organizer.js"></script>
+</body>
+</html>
