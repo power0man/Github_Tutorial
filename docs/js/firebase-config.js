@@ -4,11 +4,16 @@
 // ═══════════════════════════════════════════════════════════════
 
 export const firebaseConfig = {
-  apiKey: "PASTE_YOUR_API_KEY",
-  authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
-  databaseURL: "https://PASTE_YOUR_PROJECT-default-rtdb.firebaseio.com",
-  projectId: "PASTE_YOUR_PROJECT",
-  appId: "PASTE_YOUR_APP_ID",
+  apiKey: "AIzaSyCZYM1APDQn5TtXrSEOZa8SMJudzZHFy1M",
+  authDomain: "test-9801c.firebaseapp.com",
+  // إن كانت قاعدة البيانات في منطقة غير أمريكا فالرابط ينتهي بـ firebasedatabase.app —
+  // انسخه من أعلى صفحة Realtime Database ← Data في لوحة Firebase
+  databaseURL: "https://test-9801c-default-rtdb.firebaseio.com",
+  projectId: "test-9801c",
+  storageBucket: "test-9801c.firebasestorage.app",
+  messagingSenderId: "520734016606",
+  appId: "1:520734016606:web:5ccc7726a4f2673740a0cf",
+  measurementId: "G-4ZR1XPHREL",
 };
 
 // رمز الدخول الذي يكتبه المشاركون عند التسجيل (غيّره لأي كلمة تريدها)
