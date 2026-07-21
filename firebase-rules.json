@@ -21,7 +21,7 @@
         "$uid": {
           ".read": "auth.uid === $uid || auth.uid === 'ORGANIZER_UID'",
           ".write": "auth.uid === 'ORGANIZER_UID' || (auth.uid === $uid && !data.exists() && root.child('event/phase').val() === 'registration')",
-          ".validate": "newData.hasChildren(['realName', 'purpose']) && newData.child('realName').isString() && newData.child('realName').val().length <= 60 && newData.child('purpose').val().matches(/^(vent|meet|listen)$/)"
+          ".validate": "newData.hasChildren(['realName', 'purpose', 'status']) && newData.child('realName').isString() && newData.child('realName').val().length <= 60 && newData.child('purpose').val().matches(/^(vent|meet|listen)$/) && (auth.uid === 'ORGANIZER_UID' || newData.child('status').val() === 'pending')"
         }
       },
       "pseudonyms": {

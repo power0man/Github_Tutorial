@@ -2,7 +2,6 @@
 
 import {
   isConfigured,
-  JOIN_CODE,
   ROUND_MINUTES,
   EVENT_NAME,
 } from "./firebase-config.js";
@@ -97,12 +96,6 @@ async function onJoinSubmit(e) {
   const errBox = $("join-error");
   errBox.style.display = "none";
 
-  const code = $("join-code").value.trim();
-  if (code.toLowerCase() !== JOIN_CODE.toLowerCase()) {
-    errBox.textContent = "رمز الدخول غير صحيح — تأكد منه مع المنظّم.";
-    errBox.style.display = "flex";
-    return;
-  }
   const realName = $("real-name").value.trim();
   const purpose = document.querySelector('input[name="purpose"]:checked')?.value;
   if (!realName || !purpose) {
@@ -117,6 +110,7 @@ async function onJoinSubmit(e) {
       realName,
       purpose,
       interests: [...selectedInterests],
+      status: "pending", // القواعد تمنع غير المنظّم من كتابة أي قيمة أخرى
       joinedAt: Date.now(),
     });
     // onValue على participants/$uid سيلتقط التغيير وينقلنا للانتظار
@@ -133,9 +127,18 @@ function render() {
   if (phase === null) return; // لم تصل البيانات بعد
 
   if (!myData) {
-    // غير مسجّل بعد
-    if (phase === "registration") showScreen("join");
-    else showScreen("closed");
+    // غير مسجّل بعد (أو رفضه المنظّم فحُذف تسجيله)
+    if (phase === "registration") {
+      $("join-submit").disabled = false;
+      showScreen("join");
+    } else showScreen("closed");
+    return;
+  }
+
+  if (myData.status !== "approved") {
+    // مسجّل لكن بانتظار موافقة المنظّم
+    stopCountdown();
+    showScreen("pending");
     return;
   }
 

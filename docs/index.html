@@ -27,10 +27,7 @@
     <section id="screen-join" class="screen">
       <form id="join-form" class="card">
         <h2>سجّل حضورك 🌙</h2>
-        <p class="hint">اسمك الحقيقي يظهر للمنظّم فقط — الجميع سيعرفك باسم مستعار يختاره لك المنظّم.</p>
-
-        <label for="join-code">رمز الدخول</label>
-        <input type="text" id="join-code" autocomplete="off" placeholder="اكتب الرمز الذي أعطاك إياه المنظّم" required>
+        <p class="hint">اسمك الحقيقي يظهر للمنظّم فقط — الجميع سيعرفك باسم مستعار يختاره لك المنظّم. بعد التسجيل ينتظر طلبك موافقة المنظّم.</p>
 
         <label for="real-name">اسمك</label>
         <input type="text" id="real-name" autocomplete="name" maxlength="60" placeholder="الاسم الذي يعرفه المنظّم" required>
@@ -72,6 +69,14 @@
       <div class="card center">
         <h2>⏳ التسجيل مغلق حالياً</h2>
         <p class="hint">الفعالية بدأت أو أن التسجيل لم يُفتح بعد. تواصل مع المنظّم.</p>
+      </div>
+    </section>
+
+    <!-- بانتظار موافقة المنظّم -->
+    <section id="screen-pending" class="screen">
+      <div class="card center">
+        <h2>⏳ تم استلام تسجيلك</h2>
+        <p class="hint">طلبك بانتظار موافقة المنظّم — ابقَ في هذه الصفحة وستنتقل تلقائياً فور القبول.</p>
       </div>
     </section>
 
