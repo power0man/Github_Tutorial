@@ -140,26 +140,37 @@ function renderAll() {
   renderPicksTab();
 }
 
+// المشاركون المقبولون فقط — هم من يدخلون التوزيع والأسماء المستعارة
+function approvedUids() {
+  return Object.keys(participants).filter((uid) => participants[uid].status === "approved");
+}
+
 // ─── الإحصائيات ─────────────────────────────────────────────
 function renderStats() {
   const all = Object.values(participants);
-  $("stat-total").textContent = all.length;
-  $("stat-vent").textContent = all.filter((p) => p.purpose === "vent").length;
-  $("stat-meet").textContent = all.filter((p) => p.purpose === "meet").length;
-  $("stat-listen").textContent = all.filter((p) => p.purpose === "listen").length;
+  const approved = all.filter((p) => p.status === "approved");
+  $("stat-pending").textContent = all.length - approved.length;
+  $("stat-total").textContent = approved.length;
+  $("stat-vent").textContent = approved.filter((p) => p.purpose === "vent").length;
+  $("stat-meet").textContent = approved.filter((p) => p.purpose === "meet").length;
+  $("stat-listen").textContent = approved.filter((p) => p.purpose === "listen").length;
 }
 
 // ─── تبويب المشاركين ────────────────────────────────────────
 function renderParticipantsTab() {
   const tbody = $("participants-tbody");
   tbody.innerHTML = "";
-  const uids = Object.keys(participants).sort(
-    (a, b) => (participants[a].joinedAt || 0) - (participants[b].joinedAt || 0)
-  );
+  // المنتظرون أولاً حتى لا تفوت المنظّم طلبات القبول
+  const uids = Object.keys(participants).sort((a, b) => {
+    const pa = participants[a].status === "approved" ? 1 : 0;
+    const pb = participants[b].status === "approved" ? 1 : 0;
+    return pa - pb || (participants[a].joinedAt || 0) - (participants[b].joinedAt || 0);
+  });
   $("no-participants").style.display = uids.length ? "none" : "block";
 
   for (const uid of uids) {
     const p = participants[uid];
+    const isApproved = p.status === "approved";
     const tr = document.createElement("tr");
 
     const tdName = document.createElement("td");
@@ -175,30 +186,64 @@ function renderParticipantsTab() {
     tdInterests.style.fontSize = "0.8rem";
 
     const tdPseudo = document.createElement("td");
-    const input = document.createElement("input");
-    input.type = "text";
-    input.className = "pseudo-input";
-    input.value = pseudonyms[uid] || "";
-    input.placeholder = "اسم مستعار…";
-    input.addEventListener("change", () => {
-      const v = input.value.trim();
-      if (v) fb.set(fb.eventRef(`pseudonyms/${uid}`), v);
-      else fb.remove(fb.eventRef(`pseudonyms/${uid}`));
-    });
-    tdPseudo.appendChild(input);
+    if (isApproved) {
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = "pseudo-input";
+      input.value = pseudonyms[uid] || "";
+      input.placeholder = "اسم مستعار…";
+      input.addEventListener("change", () => {
+        const v = input.value.trim();
+        if (v) fb.set(fb.eventRef(`pseudonyms/${uid}`), v);
+        else fb.remove(fb.eventRef(`pseudonyms/${uid}`));
+      });
+      tdPseudo.appendChild(input);
+    } else {
+      tdPseudo.innerHTML = '<span class="muted">—</span>';
+    }
+
+    const tdStatus = document.createElement("td");
+    tdStatus.innerHTML = isApproved
+      ? '<span class="tag listen">مقبول</span>'
+      : '<span class="tag" style="background:rgba(251,191,36,0.15); color:var(--amber);">بانتظار</span>';
 
     const tdActions = document.createElement("td");
-    const genBtn = document.createElement("button");
-    genBtn.className = "btn small secondary";
-    genBtn.textContent = "🎲";
-    genBtn.title = "توليد اسم مستعار";
-    genBtn.addEventListener("click", () => {
-      const used = new Set(Object.values(pseudonyms));
-      fb.set(fb.eventRef(`pseudonyms/${uid}`), generatePseudonym(used));
+    tdActions.style.whiteSpace = "nowrap";
+    if (isApproved) {
+      const genBtn = document.createElement("button");
+      genBtn.className = "btn small secondary";
+      genBtn.textContent = "🎲";
+      genBtn.title = "توليد اسم مستعار";
+      genBtn.addEventListener("click", () => {
+        const used = new Set(Object.values(pseudonyms));
+        fb.set(fb.eventRef(`pseudonyms/${uid}`), generatePseudonym(used)).catch(showWriteError);
+      });
+      tdActions.appendChild(genBtn);
+    } else {
+      const approveBtn = document.createElement("button");
+      approveBtn.className = "btn small green";
+      approveBtn.textContent = "✓ قبول";
+      approveBtn.addEventListener("click", () =>
+        fb.set(fb.eventRef(`participants/${uid}/status`), "approved").catch(showWriteError)
+      );
+      tdActions.appendChild(approveBtn);
+    }
+    const rejectBtn = document.createElement("button");
+    rejectBtn.className = "btn small danger";
+    rejectBtn.textContent = "✕";
+    rejectBtn.title = isApproved ? "إزالة المشارك" : "رفض الطلب";
+    rejectBtn.style.marginInlineStart = "6px";
+    rejectBtn.addEventListener("click", () => {
+      if (!confirm(`${isApproved ? "إزالة" : "رفض"} ${p.realName}؟ سيُحذف تسجيله${isApproved ? " واسمه المستعار" : ""}.`)) return;
+      fb.update(fb.eventRef(), {
+        [`participants/${uid}`]: null,
+        [`pseudonyms/${uid}`]: null,
+        [`picks/${uid}`]: null,
+      }).catch(showWriteError);
     });
-    tdActions.appendChild(genBtn);
+    tdActions.appendChild(rejectBtn);
 
-    tr.append(tdName, tdPurpose, tdInterests, tdPseudo, tdActions);
+    tr.append(tdName, tdPurpose, tdInterests, tdPseudo, tdStatus, tdActions);
     tbody.appendChild(tr);
   }
 }
@@ -206,7 +251,7 @@ function renderParticipantsTab() {
 function generateAllPseudonyms() {
   const used = new Set(Object.values(pseudonyms));
   const updates = {};
-  for (const uid of Object.keys(participants)) {
+  for (const uid of approvedUids()) {
     if (!pseudonyms[uid]) {
       const name = generatePseudonym(used);
       used.add(name);
@@ -282,13 +327,13 @@ function renderDraftTables() {
     $("round-warnings").appendChild(w);
   }
 
-  // مشاركون غير مدرجين في المسودة (سجّلوا بعد التوزيع)
+  // مشاركون مقبولون غير مدرجين في المسودة (قُبلوا بعد التوزيع)
   const inDraft = new Set(draft.flatMap((p) => p.members));
-  const missing = Object.keys(participants).filter((uid) => !inDraft.has(uid));
+  const missing = approvedUids().filter((uid) => !inDraft.has(uid));
   if (missing.length) {
     const w = document.createElement("div");
     w.className = "notice warn";
-    w.textContent = `⚠️ مشاركون غير مدرجين في هذا التوزيع: ${missing.map(label).join("، ")} — أعد التوزيع التلقائي لإدراجهم.`;
+    w.textContent = `⚠️ مشاركون مقبولون غير مدرجين في هذا التوزيع: ${missing.map(label).join("، ")} — أعد التوزيع التلقائي لإدراجهم.`;
     $("round-warnings").appendChild(w);
   }
 
@@ -337,13 +382,13 @@ function onMemberClick(table, index) {
 }
 
 function autoMatch() {
-  const people = Object.entries(participants).map(([uid, p]) => ({
+  const people = approvedUids().map((uid) => ({
     uid,
-    purpose: p.purpose,
-    interests: p.interests || [],
+    purpose: participants[uid].purpose,
+    interests: participants[uid].interests || [],
   }));
   if (people.length < 2) {
-    alert("تحتاج مشاركَين على الأقل للتوزيع.");
+    alert("تحتاج مشاركَين مقبولَين على الأقل للتوزيع.");
     return;
   }
   const otherRounds = {};

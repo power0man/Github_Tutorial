@@ -16,9 +16,6 @@ export const firebaseConfig = {
   measurementId: "G-4ZR1XPHREL",
 };
 
-// رمز الدخول الذي يكتبه المشاركون عند التسجيل (غيّره لأي كلمة تريدها)
-export const JOIN_CODE = "JALSA";
-
 // الرقم السري للوحة المنظّم (بوابة شكلية فقط — الحماية الحقيقية في قواعد Firebase)
 export const ORGANIZER_PIN = "1234";
 

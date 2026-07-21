@@ -47,7 +47,8 @@
       </div>
 
       <div class="stat-row">
-        <div class="stat"><div class="n" id="stat-total">0</div><div class="l">مسجّل</div></div>
+        <div class="stat"><div class="n" id="stat-pending" style="color:var(--amber);">0</div><div class="l">بانتظار القبول</div></div>
+        <div class="stat"><div class="n" id="stat-total">0</div><div class="l">مقبول</div></div>
         <div class="stat"><div class="n" id="stat-vent" style="color:var(--vent);">0</div><div class="l">فضفضة</div></div>
         <div class="stat"><div class="n" id="stat-meet" style="color:var(--meet);">0</div><div class="l">تعارف</div></div>
         <div class="stat"><div class="n" id="stat-listen" style="color:var(--listen);">0</div><div class="l">مستمع</div></div>
@@ -64,14 +65,14 @@
       <div class="tab-panel active" id="tab-participants">
         <div class="card">
           <h2>المسجّلون</h2>
-          <p class="hint">أعطِ كل مشارك اسماً مستعاراً — يمكنك التعديل يدوياً أو التوليد التلقائي.</p>
+          <p class="hint">اقبل أو ارفض طلبات التسجيل، ثم أعطِ كل مشارك مقبول اسماً مستعاراً — يدوياً أو بالتوليد التلقائي. المرفوض يُحذف تسجيله ويستطيع التسجيل من جديد ما دام التسجيل مفتوحاً.</p>
           <div class="toolbar">
             <button class="btn small" id="generate-all-btn">🎲 توليد أسماء للجميع</button>
           </div>
           <div class="table-scroll mt">
             <table class="data">
               <thead>
-                <tr><th>الاسم الحقيقي</th><th>الغرض</th><th>الاهتمامات</th><th>الاسم المستعار</th><th></th></tr>
+                <tr><th>الاسم الحقيقي</th><th>الغرض</th><th>الاهتمامات</th><th>الاسم المستعار</th><th>الحالة</th><th></th></tr>
               </thead>
               <tbody id="participants-tbody"></tbody>
             </table>
