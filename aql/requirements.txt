@@ -1,0 +1,9 @@
+anthropic>=0.40
+pydantic>=2.7
+python-telegram-bot>=21.0
+requests>=2.31
+PyYAML>=6.0
+Pillow>=10.0
+python-dotenv>=1.0
+arabic-reshaper>=3.0
+python-bidi>=0.4
