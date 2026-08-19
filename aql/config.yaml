@@ -1,0 +1,63 @@
+# عقل (Aql) — configuration
+
+niche:
+  name: "علم النفس وفهم البشر"
+  # Pillars the brain rotates through; the learning loop re-weights these over time.
+  pillars:
+    - key: body_language
+      label: "لغة الجسد وقراءة الناس"
+      weight: 1.0
+    - key: cognitive_biases
+      label: "الانحيازات المعرفية وحيل العقل"
+      weight: 1.0
+    - key: persuasion
+      label: "الإقناع والتأثير في الآخرين"
+      weight: 1.0
+    - key: habits
+      label: "العادات وسلوك البشر اليومي"
+      weight: 1.0
+    - key: dark_psychology_defense
+      label: "التلاعب النفسي وكيف تحمي نفسك منه"
+      weight: 1.0
+
+languages: [ar, en]
+
+content:
+  # reel = slides + voiceover video, carousel = image set
+  formats: [reel, carousel]
+  slides_per_post: 5
+  video:
+    width: 1080
+    height: 1920
+    seconds_per_slide: 4.5
+    fps: 30
+
+tts:
+  provider: elevenlabs
+  model_id: eleven_multilingual_v2
+  voices:
+    ar: "" # ElevenLabs voice ID for Arabic narration
+    en: "" # ElevenLabs voice ID for English narration
+
+images:
+  provider: fal # fal | local (local = generated gradient backgrounds, no API)
+  fal_model: fal-ai/flux/schnell
+
+publishing:
+  # Local times used by `aql publish` to decide when an approved post goes out.
+  times: ["09:00", "13:00", "19:00", "21:00"]
+  timezone: "Asia/Riyadh"
+
+# When true, approved-by-default: content publishes without Telegram approval.
+# Keep false until output quality has earned trust.
+autopilot: false
+
+ai:
+  model: claude-opus-5
+  # Weekly strategy analysis re-weights niche pillars based on analytics.
+  learning_lookback_days: 28
+
+paths:
+  data_dir: data
+  db_file: data/aql.db
+  media_dir: data/media
